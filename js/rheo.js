@@ -7,12 +7,12 @@ const ITEMS = [
   ['Empty drink can', 1, 'Cans are metal.', `<path d="M-18-32H18L23-24V26L18 34H-18L-23 26V-24Z" fill="#dfe7e6" ${s}/><path d="M-23-10L23 8V20L-23 2Z" fill="#f2652a"/><path d="M-6-32H6" ${s}/>`],
   ['Paper coffee cup', 2, 'Coated paper cups go to energy, not bio.', `<path d="M-22-24H22L15 36H-15Z" fill="#fff" ${s}/><path d="M-26-34H26V-24H-26Z" fill="#7a4a2b" ${s}/><path d="M-20-6H20L18 14H-18Z" fill="#c79566"/>`],
   ['Broken mug', 3, 'Ceramics are mixed waste.', `<path d="M-24-26L-10-18L0-30L10-16L20-26V24Q20 32 12 32H-16Q-24 32-24 24Z" fill="#0a6c72" ${s}/><path d="M20-10Q38-10 36 6T20 16" fill="none" ${s}/>`],
-  ['Half-full water bottle', 4, 'Pour it out first. Then the bottle is energy waste.', `<path d="M-7-40H7V-28Q16-22 16-12V36H-16V-12Q-16-22-7-28Z" fill="#e4eef2" ${s}/><path d="M-14.500 4H14.500V34.500H-14.500Z" fill="#6db7e8"/>`],
+  ['Half-full water bottle', 4, 'It should be emptied first. The bottle is then energy waste.', `<path d="M-7-40H7V-28Q16-22 16-12V36H-16V-12Q-16-22-7-28Z" fill="#e4eef2" ${s}/><path d="M-14.500 4H14.500V34.500H-14.500Z" fill="#6db7e8"/>`],
   ['Aluminium foil', 1, 'Foil is metal.', `<path d="M-30-6L-18-26L2-30L22-22L32-2L24 22L4 30L-20 24Z" fill="#cfd8d8" ${s}/><path d="M-18-26L-4-4L22-22M-4-4L4 30M-4-4L-30-6M10 8L24 22" fill="none" ${s}/>`],
-  ['Tea bag', 0, 'Tea bags are biowaste. The staple does not count.', `<path d="M-20-6L-10-18H12L22-6V34H-20Z" fill="#c79566" ${s}/><path d="M1-18Q4-40 24-36" fill="none" ${s}/><path d="M22-44H40V-28H22Z" fill="#7cc98f" ${s}/>`],
+  ['Tea bag', 0, 'Tea bags are biowaste.', `<path d="M-20-6L-10-18H12L22-6V34H-20Z" fill="#c79566" ${s}/><path d="M1-18Q4-40 24-36" fill="none" ${s}/><path d="M22-44H40V-28H22Z" fill="#7cc98f" ${s}/>`],
   ['Chip bag, foil inside', 2, 'It looks like metal, but foil-lined plastic is energy waste.', `<path d="M-24-34H24L20-22Q26 4 20 26L24 36H-24L-20 26Q-26 4-20-22Z" fill="#e2463a" ${s}/><circle r="12" cy="2" fill="#ffd84a" ${s}/>`],
   ['Empty glass jar, no lid', 3, 'Rheo has no glass bin, so glass goes to mix.', `<path d="M-16-34H16V-24Q24-20 24-10V28Q24 36 16 36H-16Q-24 36-24 28V-10Q-24-20-16-24Z" fill="#d9f0ea" fill-opacity=".8" ${s}/><path d="M-12-6V20" fill="none" ${s}/>`],
-  ['Pizza box with a slice left', 4, 'Take the slice out first. Then the box is energy waste.', `<path d="M-36-20H36V32H-36Z" fill="#c79566" ${s}/><path d="M-14 20L2-10L18 20Z" fill="#ffd84a" ${s}/><circle cx="2" cy="10" r="4" fill="#e2463a"/>`]
+  ['Pizza box with a slice left', 4, 'The slice should be removed first. The box is then energy waste.', `<path d="M-36-20H36V32H-36Z" fill="#c79566" ${s}/><path d="M-14 20L2-10L18 20Z" fill="#ffd84a" ${s}/><circle cx="2" cy="10" r="4" fill="#e2463a"/>`]
 ];
 export function rheo() {
   const svg = $('rheoSvg'), arc = i => `rotate(${BINS[i][2]})`;
@@ -28,17 +28,17 @@ export function rheo() {
   function next() { if (n === 7) return end(); const i = q[n]; show(i); $('gItem').textContent = ITEMS[i][0]; enable(true); if (focus) btns[0].focus(); t0 = performance.now(); }
   function pick(b) {
     if (!live) return; enable(false); const it = ITEMS[q[n]], good = b === it[1]; time += (performance.now() - t0) / 1000; ok += good; n++;
-    $('gSay').textContent = (good ? 'Right. ' : `No, that one is "${BINS[it[1]][0]}". `) + it[2];
+    $('gSay').textContent = (good ? 'Correct. ' : `The correct choice is "${BINS[it[1]][0]}". `) + it[2];
     if (calm) item.innerHTML = '';
     else if (it[1] < 4) { rot += 90; table.style.transform = `rotate(${rot}deg)`; const a = BINS[it[1]][2] * Math.PI / 180; item.animate([{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1, offset: .3 }, { transform: `translate(${Math.sin(a) * 100}px,${-Math.cos(a) * 100}px) scale(.3)`, opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }); }
     else item.animate([0, -9, 9, -7, 7, 0].map(d => ({ transform: `rotate(${d}deg)` })), { duration: 500 });
     setTimeout(() => { item.getAnimations().forEach(a => a.cancel()); next(); }, good ? 1000 : 2300);
   }
   function end() {
-    item.innerHTML = ''; const avg = time / 7; $('gItem').textContent = `${ok} of 7 right, ${avg.toFixed(1)} s each`;
-    $('gSay').textContent = ok === 7 && avg < 1.1 ? 'You beat it. Rheo needs 0.5 to 1.1 s to recognise an item.' : ok === 7 ? 'All correct. Rheo recognises an item in 0.5 to 1.1 s, so it wins on time.' : 'Harder than it looks. That is why we built the bin.';
+    item.innerHTML = ''; const avg = time / 7; $('gItem').textContent = `${ok} of 7 correct, ${avg.toFixed(1)} s per item`;
+    $('gSay').textContent = ok === 7 && avg < 1.1 ? 'All correct, and as fast as Rheo, which recognises an item in 0.5 to 1.1 s.' : ok === 7 ? 'All correct. Rheo recognises an item in 0.5 to 1.1 s.' : 'Sorting is not always simple, which is why the bin was built.';
     start.hidden = false; start.textContent = 'Go again'; if (focus) start.focus();
   }
-  start.addEventListener('click', e => { focus = e.detail === 0; q = ITEMS.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 7); n = ok = time = 0; start.hidden = true; $('gSay').textContent = 'Keys 1 to 5 work too.'; next(); });
+  start.addEventListener('click', e => { focus = e.detail === 0; q = ITEMS.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 7); n = ok = time = 0; start.hidden = true; $('gSay').textContent = 'Keys 1 to 5 can also be used.'; next(); });
   addEventListener('keydown', e => { if (live && !e.ctrlKey && !e.metaKey && !e.altKey && e.key >= '1' && e.key <= '5') pick(+e.key - 1); });
 }

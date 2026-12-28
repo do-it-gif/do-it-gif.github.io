@@ -8,9 +8,9 @@ function flank(z, internal) { // closed outline, tooth centred on angle 0 (for t
   return pts.map(([r, a]) => [r * Math.cos(a), r * Math.sin(a)]);
 }
 const MODES = { // speeds of sun, ring, carrier for one unit of input
-  ring: { s: 1, r: 0, c: .25, big: '4 : 1', t: 'Sun in, carrier out. The table turns once for four turns of the servo, with nearly four times the torque. This is how Rheo uses it.' },
-  sun: { s: 0, r: 1, c: .75, big: '1.33 : 1', t: 'Ring in, carrier out. Barely a reduction, same direction. Automatic gearboxes use this trick.' },
-  carrier: { s: 1, r: -1 / 3, c: 0, big: '3 : 1, backwards', t: 'Sun in, ring out. The planets only pass the motion on, so the ring turns the other way.' }
+  ring: { s: 1, r: 0, c: .25, big: '4 : 1', t: 'Input on the sun, output on the carrier. The table turns once for every four turns of the servo, with nearly four times the torque. This arrangement is used in Rheo.' },
+  sun: { s: 0, r: 1, c: .75, big: '1.33 : 1', t: 'Input on the ring, output on the carrier. The reduction is small and the direction stays the same. This arrangement is used in automatic gearboxes.' },
+  carrier: { s: 1, r: -1 / 3, c: 0, big: '3 : 1, reversed', t: 'Input on the sun, output on the ring. The planets only transfer the motion, so the ring turns in the opposite direction.' }
 };
 export function planetary() {
   const cv = $('gearCanvas'), chips = [...document.querySelectorAll('[data-hold]')], sun = flank(18), ring = flank(54, true), cd = mt * 18, a = { s: 0, r: 0, c: 0 };

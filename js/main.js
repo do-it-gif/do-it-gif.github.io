@@ -3,8 +3,10 @@ import { lab } from './lab.js';
 import { planetary } from './planetary.js';
 import { cnc } from './cnc.js';
 import { rheo } from './rheo.js';
+import { fea } from './fea.js';
+import { bearings } from './bearings.js';
 
-for (const f of [lab, planetary, cnc, rheo]) { try { f(); } catch (e) { console.error(f.name, e); } }
+for (const f of [lab, planetary, cnc, rheo, fea, bearings]) { try { f(); } catch (e) { console.error(f.name, e); } }
 
 /* The address is put together on click, so simple scrapers do not find it in the page source. */
 $('mail').addEventListener('click', e => {

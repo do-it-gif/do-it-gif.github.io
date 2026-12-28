@@ -16,16 +16,16 @@ export function lab() {
     if (bad) {
       res = null; M.prof = profile(Zp, p.Rp, ecc, p.rrp + dr, 1800); M.N = 1800; M.Zd = Zd; M.e = ecc;
       $('rP').textContent = $('rB').textContent = '–';
-      return M.K1 >= 1 || ecc * Zp / p.Rp >= 1 ? say('bad', 'No such gear', 'The wobble is so big that the lobes fold over themselves. Lower the wobble or use fewer pins.')
-        : say('bad', 'The lobes get cut away', 'The lobe tips are sharper than the pins that shape them, so the pins would remove part of the tooth. Lower the wobble or use fewer pins.');
+      return M.K1 >= 1 || ecc * Zp / p.Rp >= 1 ? say('bad', 'Geometry not possible', 'The eccentricity is so large that the lobes would overlap. A lower eccentricity or fewer pins would solve this.')
+        : say('bad', 'Undercut profile', 'The lobe tips are sharper than the pins, so part of the tooth would be cut away. A lower eccentricity or fewer pins would solve this.');
     }
     res = sweep(M, 40); const P = res.sHmax, K = M.K1;
     $('rP').textContent = P.toFixed(0) + ' MPa'; $('rB').textContent = (res.backlash / 60).toFixed(1) + '°';
-    if (dr < .05) say('bad', dr === 0 ? 'It seizes' : 'It probably binds', dr === 0 ? 'No gap means every small print error becomes interference. This is what happened to my first drive.' : 'A printer cannot hold a gap this small. My second build used 0.1 mm.');
-    else if (P > 45) say('bad', 'It turns, but not for long', `${P.toFixed(0)} MPa on a plastic lobe that should see 45. The surface dents first. Less torque or more pins would help.`);
-    else if (K < .45) say('meh', 'It runs, badly', 'The lobes are shallow, so the pins push the disc sideways more than they turn it.');
-    else if (dr > .2) say('meh', 'It runs, and it rattles', 'Easy to assemble, but the arm tip would swing around in the slack.');
-    else say('', 'It runs', `${Zp}:1 with ${P.toFixed(0)} MPa on the discs. The limit is 45.`);
+    if (dr < .05) say('bad', dr === 0 ? 'The drive jams' : 'The drive is likely to bind', dr === 0 ? 'Without clearance, every small printing error becomes interference. This happened with the first version.' : 'A gap this small cannot be held in 3D printing. The second version uses 0.1 mm.');
+    else if (P > 45) say('bad', 'Contact pressure too high', `The discs see ${P.toFixed(0)} MPa, and the limit is 45. The plastic surface would be damaged. Less torque or more pins would help.`);
+    else if (K < .45) say('meh', 'Low efficiency', 'The lobes are shallow, so the pins push the disc sideways more than they turn it.');
+    else if (dr > .2) say('meh', 'Too much backlash', 'The drive is easy to assemble, but the position of the arm would not be accurate.');
+    else say('', 'Runs within the limit', `Ratio ${Zp}:1 with a contact pressure of ${P.toFixed(0)} MPa. The limit is 45 MPa.`);
   }
   S.forEach(s => s.addEventListener('input', () => { press(chips, null); calc(); }));
   chips.forEach(b => b.addEventListener('click', () => { SETS[b.dataset.lab].forEach((v, i) => { S[i].value = v; }); press(chips, b); calc(); }));

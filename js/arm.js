@@ -62,14 +62,14 @@ export async function arm() {
   // On touch screens the page still scrolls over the arm, unless the finger landed on the weight.
   cv.addEventListener('touchstart', e => { if (drag && drag.arm) e.preventDefault(); }, { passive: false });
 
-  const rows = [['j5', 'J5 wrist torque', 'Printed discs allow 1.56 Nm'], ['j2', 'J2 shoulder, just holding', 'Not built yet. This number picks its motor.'], ['j1', 'Tilt on the J1 bearing', 'The 6812 allows about 80 Nm with a safety of 2']].map(([id, n, s]) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'), i = document.createElement('i'), u = document.createElement('u'), m = document.createElement('small'); a.textContent = n; m.textContent = s; i.append(u); d.append(a, b, i, m); $('armBars').append(d); return { id, d, b, u }; });
+  const rows = [['j5', 'J5 wrist torque', 'The printed discs allow 1.56 Nm'], ['j2', 'J2 shoulder, static holding torque', 'Not built yet. The motor is selected from this value.'], ['j1', 'Tilting moment on the J1 bearing', 'The 6812 allows about 80 Nm with a safety factor of 2']].map(([id, n, s]) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'), i = document.createElement('i'), u = document.createElement('u'), m = document.createElement('small'); a.textContent = n; m.textContent = s; i.append(u); d.append(a, b, i, m); $('armBars').append(d); return { id, d, b, u }; });
   let said = '', tick = 0;
   function report() {
     const o = armLoads(q, M), m = +$('aM').value, jl = .6 * .0036 + m * .0144, j5 = Math.abs(o.tau[4]) + jl * 2.618 + .1; // plus starting torque and 0.1 Nm friction, as in j5/checks.m
     const v = { j5: [j5, J5_MAX], j2: [Math.abs(o.tau[1]), 18], j1: [Math.hypot(o.M[0][0], o.M[0][1]), J1_MAX] };
     for (const x of rows) { const [a, b] = v[x.id]; x.b.textContent = a.toFixed(x.id === 'j5' ? 2 : 1) + ' Nm'; x.u.style.transform = `scaleX(${clamp(a / b, 0, 1)})`; x.d.className = x.id === 'j5' && a > b ? 'over' : ''; }
     const R = Math.hypot(...fk(q, M).p[6].slice(0, 2)), tilt = goal.tilt;
-    const s = wave ? 'Hello.' : j5 > J5_MAX ? 'The wrist is over its limit. That is why it is rated 0.9 kg for now.' : tilt > 1 ? 'Tool pointing straight down: the weight hangs under the wrist, so J5 has almost nothing to do.' : R > .52 ? 'Full stretch is the worst case for the shoulder and the base bearing. J1 turns around a vertical axis, so gravity never loads its motor.' : R < .25 ? 'Tucked in, the shoulder gets an easy life.' : 'Pull the weight away from the base and watch the shoulder.';
+    const s = wave ? 'Hei, and welcome.' : j5 > J5_MAX ? 'The wrist joint exceeds its limit, which is why it is currently rated for 0.9 kg.' : tilt > 1 ? 'The tool points straight down and the weight hangs below the wrist, so the load on J5 is small.' : R > .52 ? 'Full extension is the worst case for the shoulder and the base bearing. J1 turns around a vertical axis, so gravity does not load its motor.' : R < .25 ? 'In the folded position the load on the shoulder is small.' : 'The load on the shoulder grows as the weight is moved away from the base.';
     if (s !== said) $('armSay').textContent = said = s;
   }
   function draw(dt) {
