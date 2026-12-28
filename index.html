@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Abu Saimoom, mechanical engineer</title>
+<meta name="description" content="Work examples: cycloidal gearboxes, a robot arm, a CNC gantry and a waste-sorting machine. Real CAD, real numbers, and things to play with.">
+<meta name="theme-color" content="#0a6c72">
+<meta property="og:title" content="Abu Saimoom, mechanical engineer">
+<meta property="og:description" content="I build gearboxes, then work out why they break. Interactive work examples.">
+<meta property="og:image" content="https://do-it-gif.github.io/img/og.jpg">
+<meta property="og:url" content="https://do-it-gif.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="hero" id="top">
+  <nav aria-label="Main">
+    <a class="name" href="#top">Abu Saimoom</a>
+    <a href="#work">Work</a>
+    <a href="#tools">Tools</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="hero-text">
+    <h1>I build gearboxes, then work out why they break.</h1>
+    <p>I design, calculate and build machines. I'm a mechanical engineer in my final year at LUT University, Finland. The 3D model is the base joint of my robot arm, from my own CAD files.</p>
+    <div class="ctl">
+      <label for="explode">Take it apart</label>
+      <input type="range" id="explode" min="0" max="100" value="62">
+      <button type="button" id="spin" aria-pressed="true">Stop the motor</button>
+    </div>
+    <p class="fine" id="ratioLine">Turns in: <b id="tin">0</b>. Turns out: <b id="tout">0.00</b>. That is the 20:1 ratio.</p>
+  </div>
+  <div class="stage" id="heroStage">
+    <canvas id="heroCanvas" role="img" aria-label="3D model of a 20 to 1 cycloidal gearbox. Drag to rotate it."></canvas>
+    <div class="tags" id="heroTags" aria-hidden="true"></div>
+    <p class="hint">Drag to turn it around</p>
+  </div>
+</header>
+
+<main>
+<section class="glance" id="work">
+  <h2>The short version</h2>
+  <table>
+    <thead><tr><th>Project</th><th>What I did</th><th>Where it stands</th><th>One result</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#joints">Robot arm joints</a></td><td>Everything: design, calculations, printing, assembly</td><td>2 of 6 joints built and running</td><td>Base joint: 5.8 Nm allowed, 3.5 Nm needed</td></tr>
+      <tr><td><a href="#cnc">CNC gantry</a></td><td>Lead engineer, team of 5</td><td>Designed, build January to April 2027</td><td>Simulated: 0.0175 mm at the tool, limit 0.02 mm</td></tr>
+      <tr><td><a href="#rheo">Rheo sorting bin</a></td><td>Gearbox, mechanics and electronics, team of 5</td><td>Built in a 48-hour hackathon</td><td>4:1 helical planetary, printed</td></tr>
+      <tr><td><a href="#gearbox15">15 kW gearbox</a></td><td>Bearings and CAD assembly, team of 5</td><td>Designed, all 16 requirements met</td><td>Every bearing at 99.3 % reliability or better</td></tr>
+      <tr><td><a href="#rover">LUT Mars Rover</a></td><td>Founder and lead; assembly, tolerances and FEA</td><td>Demo designed, build pending</td><td>20 people in 6 sub-teams</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="lab" id="joints">
+  <div class="intro">
+    <h2>Break my gearbox</h2>
+    <p>A cycloidal drive wobbles a lobed disc inside a ring of steel pins. Each turn of the motor moves the output by one pin.</p>
+    <p>My first one seized. I had printed the discs with zero clearance to the pins, so it barely turned. Try it, then try to do worse.</p>
+  </div>
+  <div class="bench">
+    <canvas id="labCanvas" role="img" aria-label="Live cross-section of the cycloidal drive. Drag around the centre to crank it by hand."></canvas>
+    <div class="panel">
+      <div class="chips" role="group" aria-label="Starting points">
+        <button type="button" data-lab="built">As built</button>
+        <button type="button" data-lab="first">My first print</button>
+        <button type="button" data-lab="stall">Motor stalled</button>
+        <button type="button" data-lab="greedy">Too greedy</button>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"><strong></strong><span></span></div>
+      <div class="field"><label for="lZp">Steel pins</label><output id="lZpV"></output><input type="range" id="lZp" min="8" max="32" step="1" value="20"></div>
+      <div class="field"><label for="lE">Wobble (eccentricity)</label><output id="lEV"></output><input type="range" id="lE" min="0.4" max="2.4" step="0.05" value="1"></div>
+      <div class="field"><label for="lC">Pin clearance</label><output id="lCV"></output><input type="range" id="lC" min="0" max="0.3" step="0.01" value="0.1"></div>
+      <div class="field"><label for="lT">Output torque</label><output id="lTV"></output><input type="range" id="lT" min="0.5" max="14" step="0.1" value="3.5"></div>
+      <dl class="reads">
+        <div><dt>Ratio</dt><dd id="rRatio"></dd></div>
+        <div><dt>Contact pressure</dt><dd id="rP"></dd></div>
+        <div><dt>Rough worst-case play</dt><dd id="rB"></dd></div>
+      </dl>
+    </div>
+  </div>
+  <p class="note">Dark lines show the pin forces. Drag around the centre to crank it by hand. The 45 MPa limit for printed PLA is my assumption, and the play is an estimate, not a measurement. At stall, this solver and my separate MATLAB calculation both give 62 MPa.</p>
+
+  <div class="real">
+    <figure><img src="img/j1-real.webp" width="425" height="450" alt="The built J1 joint on a desk: black printed housing with a large ball bearing and six M5 screws" loading="lazy"><figcaption>The real one, half assembled. The big 6812 bearing carries the arm.</figcaption></figure>
+    <div>
+      <h3>What the numbers say about the real joint</h3>
+      <p>I check each joint I build against its worst case: arm stretched out flat, 1 kg in the gripper, motor pushing as hard as it can. Three checks fail on J1. I would rather show them with the fix.</p>
+      <table class="stack">
+        <thead><tr><th>Check</th><th>Result</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr class="ok"><td>Torque to move the arm</td><td>3.5 Nm needed, 5.8 Nm allowed</td><td>None needed</td></tr>
+          <tr class="ok"><td>Output bearing under tilt</td><td>Static safety 11.8, needs 2</td><td>None needed</td></tr>
+          <tr class="no"><td>Disc surface at motor stall</td><td>62 MPa, limit 45 MPa</td><td>Current limit keeps it under 5.8 Nm</td></tr>
+          <tr class="no"><td>Output screws in bending</td><td>Safety 1.5, needs 2</td><td>Ø5 shoulder bolts, about 2.9</td></tr>
+          <tr class="no"><td>Arm to motor inertia</td><td>189:1, guideline 30:1</td><td>Ramped moves and an encoder on the joint</td></tr>
+        </tbody>
+      </table>
+      <p><a href="https://github.com/do-it-gif/Robot-arm" rel="noopener noreferrer" target="_blank">CAD, STEP files and MATLAB on GitHub</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="arm" id="arm">
+  <div class="intro">
+    <h2>Drag the arm around</h2>
+    <p>Six axes, 550 mm reach, 1 kg payload target. The orange joints are the ones that exist: J1 at the base and J5 at the wrist. The rest is still on paper, so it is drawn as paper.</p>
+  </div>
+  <div class="bench">
+    <div class="stage" id="armStage"><canvas id="armCanvas" role="img" aria-label="3D robot arm. Drag the orange weight to move the arm, drag empty space to look around."></canvas><p class="hint">Grab the weight. Drag empty space to look around.</p></div>
+    <div class="panel">
+      <div class="chips" role="group" aria-label="Poses">
+        <button type="button" data-pose="stretch">Full stretch</button>
+        <button type="button" data-pose="pick">Pick up</button>
+        <button type="button" data-pose="tuck">Tuck in</button>
+        <button type="button" data-pose="wave">Wave</button>
+      </div>
+      <div class="field"><label for="aM">Payload</label><output id="aMV"></output><input type="range" id="aM" min="0" max="1.5" step="0.05" value="0.9"></div>
+      <div class="bars" id="armBars"></div>
+      <p class="fine" id="armSay" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="real flip">
+    <figure><img src="img/arm-sketch.webp" width="867" height="656" alt="Hand-drawn layout sketch of the six-axis arm with each joint numbered" loading="lazy"><figcaption>Where it started. The reducer types have changed since.</figcaption></figure>
+    <div>
+      <h3>Decisions behind it</h3>
+      <ul>
+        <li>I cut the reach from 700 to 550 mm. That keeps about 28 % torque margin at the shoulder, the most loaded joint.</li>
+        <li>The base, elbow and forearm share one 20:1 cycloidal design, so there is one set of parts to make and one list of spares.</li>
+        <li>The wrist joint is rated for 0.9 kg today, not 1 kg. Its printed discs run 3 % over the pressure limit at full payload, so they need to be thicker. At motor stall the small bearing and the printed shaft fail too, so the motor current has to be limited.</li>
+      </ul>
+      <p class="fine">The loads come from the kinematics code in my arm sizing tool. Link lengths and the 3 kg arm mass are design values. They are not measured yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cnc" id="cnc">
+  <div class="intro">
+    <h2>Push on the CNC</h2>
+    <p>Our CNC has to cut aluminium to ±0.1 mm. I gave the gantry a target of 0.02 mm at the tool under a 100 N side push. Hold the button and see which back plate makes it.</p>
+  </div>
+  <div class="bench">
+    <canvas id="cncCanvas" role="img" aria-label="Side view of the CNC gantry bending under a push, magnified 1500 times"></canvas>
+    <div class="panel">
+      <fieldset class="plates"><legend>Back plate</legend>
+        <label><input type="radio" name="plate" value="0" checked><span>20 mm aluminium<small>17.2 kg model</small></span></label>
+        <label><input type="radio" name="plate" value="1"><span>20 mm steel<small>21.9 kg model</small></span></label>
+        <label><input type="radio" name="plate" value="2"><span>25 mm steel<small>23.2 kg model</small></span></label>
+      </fieldset>
+      <button type="button" class="push" id="push">Hold to push with 100 N</button>
+      <p class="big"><b id="cncNow">0.0000</b> mm at the tool</p>
+      <p class="fine" id="cncSay" aria-live="polite">Nothing is pushing yet.</p>
+    </div>
+  </div>
+  <div class="real">
+    <figure><img src="img/cnc.webp" width="554" height="430" alt="SolidWorks model of the CNC module: moving gantry with a vertical spindle over a flat bed" loading="lazy"><figcaption>CNC module, 300 × 300 × 200 mm work area.</figcaption></figure>
+    <div>
+      <h3>How I got there</h3>
+      <p>I lead a team of five in LUT's Engineering Project Work course and did the gantry simulation with one teammate. The first model missed its earlier target, 0.05 mm at 200 N. The cause was twist: a side push at the tool, 0.23 m below the beam, rotates the whole X unit.</p>
+      <p>My own follow-up model pointed to a 25 mm steel back plate. It bends 73 % less than the aluminium one.</p>
+      <p>To trust the model I checked the method on a bare plate against my own MATLAB finite element code. Natural frequencies agreed within 4 %. A mesh study is still to do before we buy the steel.</p>
+      <figure class="wide"><img src="img/cnc-fe.webp" width="890" height="390" alt="ANSYS deformation plot of the gantry, largest at the tool carriage" loading="lazy"><figcaption>First gantry model in ANSYS. Red is where it moves most.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="rheo" id="rheo">
+  <div class="intro">
+    <h2>Beat the bin</h2>
+    <p>Rheo is a waste bin that looks at an item and sorts it. Five of us built it in 48 hours. The vision model needs about a second per item. Finnish sorting rules apply, and some items have to be emptied first.</p>
+  </div>
+  <div class="game">
+    <div class="plate"><svg id="rheoSvg" viewBox="-130 -130 260 260" role="img" aria-label="Rheo's turntable with an item on it"></svg></div>
+    <div class="panel">
+      <p class="item" id="gItem" aria-live="polite">Seven items. How fast are you?</p>
+      <div class="bins" id="gBins"></div>
+      <button type="button" class="push" id="gStart">Start sorting</button>
+      <p class="fine" id="gSay" aria-live="polite">Keys 1 to 5 work too.</p>
+    </div>
+  </div>
+
+  <div class="gears">
+    <div>
+      <h3>My part turned the table</h3>
+      <p>I designed and printed the 4:1 helical planetary gearbox under the turntable, and worked on the mechanics and electronics. Turn it by hand, then hold a different part still.</p>
+      <div class="chips" role="group" aria-label="Which part is held still">
+        <button type="button" data-hold="ring">Hold the ring</button>
+        <button type="button" data-hold="sun">Hold the sun</button>
+        <button type="button" data-hold="carrier">Hold the carrier</button>
+      </div>
+      <p class="big"><b id="pRatio">4 : 1</b></p>
+      <p class="fine" id="pSay"></p>
+      <p class="fine">18, 18 and 54 teeth, 1.5 mm module, 20° helix. With a hobby servo it gives about 3.4 Nm. Tooth bending safety is 3.9 at stall, assuming 15 MPa for the plastic.</p>
+      <p><a href="https://youtube.com/shorts/e-lkEnf8GHA" rel="noopener noreferrer" target="_blank">Watch my gearboxes run on YouTube</a></p>
+    </div>
+    <canvas id="gearCanvas" role="img" aria-label="Planetary gear set drawn with real involute teeth. Drag to turn it."></canvas>
+  </div>
+  <div class="photos">
+    <figure><img src="img/rheo-sorter.webp" width="1000" height="1000" alt="Rheo's printed turntable on the teal gearbox housing, wired to an Arduino" loading="lazy"><figcaption>Turntable on the gearbox at the event</figcaption></figure>
+    <figure><img src="img/planetary.webp" width="412" height="386" alt="Black printed planetary gear set: sun, three planets and ring" loading="lazy"><figcaption>The printed gear set</figcaption></figure>
+    <figure><img src="img/rheo-frame.webp" width="900" height="800" alt="Aluminium extrusions being cut on a workshop bench next to a frame sketch" loading="lazy"><figcaption>Cutting the frame</figcaption></figure>
+  </div>
+</section>
+
+<section class="more" id="more">
+  <h2>More from the bench</h2>
+  <article id="gearbox15">
+    <img src="img/gearbox15.webp" width="600" height="420" alt="CAD of a two-stage spur gear train with three shafts" loading="lazy">
+    <div><h3>15 kW two-stage gearbox</h3>
+    <p>Course project in a team of five: 2000 rpm in, 100 rpm out. I split the work, chose the six bearings and built the CAD assembly.</p>
+    <p>The interesting one was a 40 mm shaft position carrying 8.1 kN. A ball bearing there would need a 105 kN rating, so I used an NU 308 roller bearing instead. My bachelor's thesis on rolling bearing life carries on from there.</p></div>
+  </article>
+  <article id="weld">
+    <div class="weld" role="img" aria-label="Fatigue life: fillet weld 253,000 cycles, full penetration weld 823,000 cycles">
+      <p>Fillet weld <b>253 000 cycles</b></p><i class="w1"></i>
+      <p>Full penetration weld <b>823 000 cycles</b></p><i class="w2"></i>
+    </div>
+    <div><h3>Which weld lasts longer</h3>
+    <p>Fatigue check of a welded S460 lug with the IIW method. The fillet weld fails from its root, where nobody can see the crack. Full penetration removes that root and lasts 3.3 times longer.</p>
+    <p>Stronger steel would not have helped, because weld fatigue strength does not follow yield strength.</p></div>
+  </article>
+  <article id="module">
+    <img src="img/jointmodule.webp" width="900" height="741" alt="Rendered 42 mm circuit board with motor driver and connectors" loading="lazy">
+    <div><h3>A smart board for each joint</h3>
+    <p>A 42 mm board that bolts to the back of a stepper motor, reads the real shaft angle and talks to the arm over two CAN wires. I drew the first schematic, and Md Sazzadur Rahman developed the board in KiCad from there.</p>
+    <p>It passes the design checks but has not been made yet. <a href="https://github.com/do-it-gif/jointmodule-closed-loop-stepper" rel="noopener noreferrer" target="_blank">Board files on GitHub</a></p></div>
+  </article>
+  <article id="rover">
+    <img src="img/rover.webp" width="945" height="640" alt="CAD model of a six-wheeled rover with rocker-bogie suspension" loading="lazy">
+    <div><h3>LUT Mars Rover</h3>
+    <p>I founded LUT's rover team in March 2026 and lead it: 20 people in 6 sub-teams, aiming for the European Rover Challenge in 2028.</p>
+    <p>My engineering part is the assembly, tolerances and now the FEA. The 1:2 demo rover is designed. The build is still to come.</p></div>
+  </article>
+</section>
+
+<section class="tools" id="tools">
+  <h2>Tools I made because I needed them</h2>
+  <div>
+    <div>
+      <h3>Cycloidal Drive Designer</h3>
+      <p>Goes from motor data to a full set of STEP files. It draws the profile, sweeps a full turn for loads and stresses, tells you what to change and searches for a better design.</p>
+      <p><a class="btn" href="tools/cycloidal-drive-designer.html">Open the designer</a></p>
+      <p class="fine">Best on a computer. Everything stays in your browser.</p>
+    </div>
+    <div>
+      <h3>Robot Arm Sizing Workbench</h3>
+      <p>Sizes every joint of an arm before you buy parts: torque, motor, gearbox, stress and sag, searched over thousands of poses. It works from the wrist to the base, since each motor is dead weight for the next one.</p>
+      <p>The arm on this page uses a slice of it. The full tool is not public, but I can show it on request.</p>
+    </div>
+  </div>
+  <p class="how">For both, I built and checked the maths in MATLAB first, then moved it to the browser with AI help. This site was made with AI help too. The designs and calculations are my own.</p>
+</section>
+
+<section class="about" id="about">
+  <h2>About me</h2>
+  <div class="cols">
+    <div>
+      <p>I design machine parts in SolidWorks, size them with hand calculations and ANSYS, and build them. I graduate from LUT in spring 2027 and plan to start a master's that autumn.</p>
+      <p>I've been a teaching assistant for Technical Documentation and 3D Modelling since 2025, reviewing models and drawings. In summer 2026 I did two one-week internships in Tianjin: thruster motor assembly and testing at Haoye Technology, and a robot rebuild at BingooRobot.</p>
+    </div>
+    <dl>
+      <div><dt>Design</dt><dd>SolidWorks, PDM, GD&amp;T, 2D drawings</dd></div>
+      <div><dt>Analysis</dt><dd>MATLAB, ANSYS (static, modal, thermal), hand calculations</dd></div>
+      <div><dt>Workshop</dt><dd>Machine shop, 3D printing, soldering, assembly</dd></div>
+      <div><dt>Languages</dt><dd>English C2, Finnish A2, Bangla native, Mandarin beginner</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <h2>Get in touch</h2>
+  <p>I'm happy to talk through any of these projects.</p>
+  <p class="links">
+    <button type="button" class="btn" id="mail">Show my email</button>
+    <a href="https://www.linkedin.com/in/abu-saimoom/" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+    <a href="https://github.com/do-it-gif" rel="noopener noreferrer" target="_blank">GitHub</a>
+  </p>
+  <p class="fine">No cookies, no tracking, nothing loaded from other sites. References on request.</p>
+</footer>
+<noscript><p class="nojs">The interactive parts need JavaScript. Everything else on this page works without it.</p></noscript>
+</body>
+</html>
